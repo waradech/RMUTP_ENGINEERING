@@ -1,0 +1,27 @@
+<dialog class="dialog" id="form-dialog" aria-labelledby="fd-title">
+  <form id="form-dialog-form" novalidate>
+    <header class="dialog-head"><h2 id="fd-title">แบบฟอร์ม</h2><p class="muted" id="fd-sub"></p></header>
+    <div class="form-grid" id="fd-fields"></div>
+    <p class="form-error" id="fd-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit" id="fd-submit">บันทึก</button></footer>
+  </form>
+</dialog>
+<dialog class="dialog is-wide" id="view-dialog" aria-labelledby="vd-title">
+  <div class="dialog-body">
+    <header class="dialog-head"><span class="profile-id" id="vd-meta"></span><h2 id="vd-title">รายละเอียด</h2><p class="muted" id="vd-sub"></p></header>
+    <div id="vd-body" class="stack"></div>
+    <p class="form-error" id="vd-error" role="alert" hidden></p>
+    <footer class="dialog-actions" id="vd-actions"></footer>
+  </div>
+</dialog>
+<dialog class="dialog is-wide" id="lines-dialog" aria-labelledby="ld-title">
+  <form id="lines-form" novalidate>
+    <header class="dialog-head"><h2 id="ld-title">เอกสาร</h2><p class="muted" id="ld-sub">ยอดแต่ละบรรทัด = จำนวน x ราคาต่อหน่วย ปัดเป็นบาทเต็มแบบ ROUND_HALF_UP</p></header>
+    <div class="form-grid" id="ld-head"></div>
+    <div class="line-editor" id="ld-lines"></div>
+    <div class="row-actions"><button class="btn btn-secondary btn-sm" type="button" id="ld-add">เพิ่มรายการ</button></div>
+    <dl class="totals" id="ld-totals"></dl>
+    <p class="form-error" id="ld-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit" id="ld-submit">บันทึก</button></footer>
+  </form>
+</dialog>

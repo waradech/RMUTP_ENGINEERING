@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="hr-pick-title">
+  <div class="card-head">
+    <div>
+      <h2 id="hr-pick-title">เลือกพนักงาน</h2>
+      <p class="muted">ประวัติเปลี่ยนตำแหน่ง ย้ายแผนก{% if can['salary:view'] %} และเงินเดือน{% endif %} (บันทึกเพิ่มเสมอ ไม่แก้ประวัติเดิม)</p>
+    </div>
+  </div>
+  <form class="toolbar" id="hr-pick" novalidate>
+    <div class="field field-grow">
+      <label for="hr-emp">พนักงาน <span class="en">Employee</span></label>
+      <select id="hr-emp" disabled><option value="">กำลังโหลด…</option></select>
+    </div>
+  </form>
+</section>
+
+<div id="hr-result" class="stack" aria-live="polite"></div>
+
+{% if can['employee:update'] %}
+<dialog class="dialog" id="transfer-dialog" aria-labelledby="transfer-title">
+  <form id="transfer-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="transfer-title">เปลี่ยนตำแหน่ง / ย้ายแผนก</h2>
+      <p class="muted" id="transfer-target"></p>
+    </header>
+    <div class="form-grid">
+      <div class="field"><label for="t-position">ตำแหน่งใหม่</label><select id="t-position"></select></div>
+      <div class="field"><label for="t-dept">แผนกใหม่</label><select id="t-dept"></select></div>
+      <div class="field"><label for="t-date">วันที่มีผล</label><input id="t-date" type="date" required></div>
+      <div class="field field-span"><label for="t-note">หมายเหตุ (ไม่บังคับ)</label><input id="t-note" maxlength="200" placeholder="เช่น เลื่อนตำแหน่งประจำปี"></div>
+    </div>
+    <p class="muted small">เปลี่ยนอย่างน้อย 1 อย่าง · วันที่มีผลต้องไม่อยู่ในอนาคตและต้องหลังประวัติล่าสุด · ระบบอัปเดตตำแหน่ง/แผนกปัจจุบันและบันทึก Audit Log ให้</p>
+    <p class="form-error" id="transfer-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">บันทึก</button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/hr.js"></script>{% endblock %}

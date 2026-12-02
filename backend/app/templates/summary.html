@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="search-title">
+  <div class="card-head">
+    <div>
+      <h2 id="search-title">ค้นหาพนักงาน</h2>
+      <p class="muted">ข้อมูลจาก <code>GET /employees/{emp_id}/summary</code>: เงินเดือนที่มีผลล่าสุด (ไม่เกินวันนี้) และโครงการที่ยังรับผิดชอบอยู่</p>
+    </div>
+  </div>
+  <form class="search-form" id="summary-form" novalidate>
+    <div class="field field-grow">
+      <label for="emp-input">รหัสพนักงาน <span class="en">Employee ID</span></label>
+      <input id="emp-input" list="emp-datalist" placeholder="เช่น E001" autocomplete="off" maxlength="7" spellcheck="false">
+      <datalist id="emp-datalist"></datalist>
+    </div>
+    <div class="field field-grow">
+      <label for="emp-select">หรือเลือกจากรายชื่อ <span class="en">Pick from list</span></label>
+      <select id="emp-select" disabled>
+        <option value="">กำลังโหลดรายชื่อ…</option>
+      </select>
+    </div>
+    <div class="field field-action">
+      <button class="btn btn-primary" type="submit">แสดงข้อมูล</button>
+    </div>
+  </form>
+  <div class="chip-row" aria-label="ตัวอย่างรหัสพนักงาน">
+    <span class="muted">ตัวอย่าง:</span>
+    <button type="button" class="chip" data-emp="E001">E001 ผู้บริหาร</button>
+    <button type="button" class="chip" data-emp="E023">E023 ดูแล 2 โครงการ</button>
+    <button type="button" class="chip" data-emp="E024">E024 มีประวัติที่ปิดแล้ว</button>
+    <button type="button" class="chip" data-emp="E055">E055 ยังไม่มีเงินเดือน</button>
+  </div>
+</section>
+
+<section id="summary-result" class="result-area" aria-live="polite">
+  <div class="card empty-state">
+    <h2>เลือกพนักงานเพื่อดูสรุป</h2>
+    <p class="muted">พิมพ์รหัสพนักงาน เลือกจากรายชื่อ หรือกดปุ่มตัวอย่างด้านบน</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/summary.js"></script>{% endblock %}

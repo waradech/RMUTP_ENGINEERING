@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sim-banner">GPS จำลอง: ระบบไม่ขอตำแหน่งจริงจากเบราว์เซอร์ เลือกสถานที่จำลองแล้ว Backend สร้างพิกัดให้ <span class="en">Simulated GPS · no real location is collected</span></p>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="clock-title">
+    <div class="card-head">
+      <div>
+        <h2 id="clock-title">ลงเวลาวันนี้</h2>
+        <p class="muted" id="clock-shift">กำลังโหลดกะทำงาน…</p>
+      </div>
+      <span class="pill" id="clock-status">–</span>
+    </div>
+    <p class="clock" id="clock-now" aria-live="off">--:--:--</p>
+    {% if can['attendance:create'] %}
+    <form class="clock-actions" id="clock-form" novalidate>
+      <div class="field field-grow">
+        <label for="clock-location">สถานที่ (จำลอง) <span class="en">Simulated location</span></label>
+        <select id="clock-location"></select>
+      </div>
+      <button class="btn btn-primary" type="button" id="btn-check-in" disabled>ลงเวลาเข้างาน</button>
+      <button class="btn btn-dark" type="button" id="btn-check-out" disabled>ลงเวลาออกงาน</button>
+    </form>
+    {% endif %}
+    <dl class="kv" id="clock-record"></dl>
+    <p class="form-error" id="clock-error" role="alert" hidden></p>
+    <p class="muted small">สาย = เข้างานหลังเวลาเริ่มกะเกินเวลาผ่อนผัน · OT = เวลาหลังเลิกกะ นับช่วงละ 30 นาที</p>
+  </section>
+
+  <section class="card" aria-labelledby="month-title">
+    <div class="card-head"><div><h2 id="month-title">สรุปเดือนนี้</h2><p class="muted" id="month-caption">–</p></div></div>
+    <div class="stat-grid" id="month-stats"></div>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="hist-title">
+  <div class="card-head">
+    <div><h2 id="hist-title">ประวัติการลงเวลา</h2><p class="muted" id="hist-count">–</p></div>
+  </div>
+  <form class="toolbar" id="hist-filter" novalidate>
+    <div class="field"><label for="h-month">เดือน <span class="en">Month</span></label><input id="h-month" type="month" required></div>
+    {% if can['attendance:report'] %}
+    <div class="field field-grow">
+      <label for="h-emp">พนักงาน <span class="en">attendance:report</span></label>
+      <select id="h-emp"><option value="">ของฉัน</option><option value="*">ทุกคน</option></select>
+    </div>
+    {% endif %}
+  </form>
+  <div class="table-wrap">
+    <table class="data-table" id="hist-table">
+      <thead><tr>
+        <th scope="col">วันที่</th><th scope="col">พนักงาน</th><th scope="col">กะ</th><th scope="col">เข้า</th><th scope="col">ออก</th>
+        <th scope="col">สถานะ</th><th scope="col" class="num">สาย (นาที)</th><th scope="col" class="num">OT (นาที)</th><th scope="col">สถานที่ (จำลอง)</th>
+      </tr></thead>
+      <tbody><tr><td colspan="9" class="muted">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/attendance.js"></script>{% endblock %}

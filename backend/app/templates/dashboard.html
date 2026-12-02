@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sim-banner" id="db-disclaimer">ข้อมูลสมมติของระบบจำลองเพื่อการศึกษา <span class="en">Executive Dashboard · simulated data</span></p>
+<section class="card" aria-labelledby="db-title">
+  <div class="card-head">
+    <div><h2 id="db-title">ภาพรวมบริษัท</h2><p class="muted" id="db-sub">กำลังโหลด…</p></div>
+    <div class="field"><label for="db-year">ปี (ค.ศ.)</label><select id="db-year"></select></div>
+  </div>
+  <div class="stat-grid" id="db-kpi"></div>
+</section>
+<section class="card chart-card" aria-labelledby="c1"><h3 id="c1">รายรับ-รายจ่ายรายเดือน (บาท)</h3><div id="ch-monthly"></div></section>
+<div class="grid-2 chart-grid">
+  <section class="card chart-card" aria-labelledby="c2"><h3 id="c2">สถานะโครงการ</h3><div id="ch-projects"></div></section>
+  <section class="card chart-card" aria-labelledby="c3"><h3 id="c3">Sales Pipeline</h3><div id="ch-pipeline"></div></section>
+  <section class="card chart-card" aria-labelledby="c4"><h3 id="c4">การมาทำงาน</h3><div id="ch-attendance"></div></section>
+  <section class="card chart-card" aria-labelledby="c5"><h3 id="c5">พนักงานตามแผนก</h3><div id="ch-headcount"></div></section>
+  <section class="card chart-card" aria-labelledby="c6"><h3 id="c6">วันลาที่อนุมัติตามประเภท</h3><div id="ch-leave"></div></section>
+</div>
+<section class="card" aria-labelledby="c7"><h3 id="c7">คลังสินค้า ทรัพย์สิน เงินเดือน และ Helpdesk</h3><div class="stat-grid" id="db-ops"></div></section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/dashboard.js"></script>{% endblock %}

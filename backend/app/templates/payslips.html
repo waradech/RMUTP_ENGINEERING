@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sim-banner">สลิปเงินเดือนจำลองเพื่อการศึกษา ไม่ใช่เอกสารทางการเงินหรือภาษีจริง · แสดงเฉพาะรอบที่อนุมัติแล้ว <span class="en">Simulated payslips</span></p>
+<div class="grid-2">
+  <section class="card" aria-labelledby="my-slips-title">
+    <div class="card-head"><div><h2 id="my-slips-title">สลิปของฉัน</h2><p class="muted" id="slip-count">กำลังโหลด…</p></div></div>
+    <div class="table-wrap">
+      <table class="data-table" id="slips-table">
+        <thead><tr><th scope="col">งวด</th><th scope="col">สถานะรอบ</th><th scope="col" class="num">รวมรายรับ</th><th scope="col" class="num">สุทธิ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section aria-label="สลิปที่เลือก" id="slip-view"><div class="card empty-state"><p class="muted">เลือกงวดจากตารางเพื่อดูสลิป</p></div></section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/payslips.js"></script>{% endblock %}

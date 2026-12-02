@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="cm-title">
+  <div class="card-head">
+    <div><h2 id="cm-title">ประกาศและแจ้งเตือน</h2><p class="muted">แจ้งเตือนภายในเว็บไซต์เท่านั้น (ไม่ใช้ Email/LINE ที่มีค่าใช้จ่าย)</p></div>
+    <div class="row-actions" id="cm-actions"></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="notifications">แจ้งเตือนของฉัน<span class="count" id="cm-unread">0</span></button>
+    <button class="tab" role="tab" type="button" data-tab="announcements">ประกาศบริษัท</button>
+  </div>
+  <div data-panel="notifications">
+    <form class="toolbar" novalidate><label class="check-inline"><input type="checkbox" id="cm-unread-only"> แสดงเฉพาะที่ยังไม่อ่าน</label></form>
+    <div class="notif-list" id="cm-notifs"></div>
+  </div>
+  <div data-panel="announcements" hidden><div class="stack" id="cm-anns"></div></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/communications.js"></script>{% endblock %}

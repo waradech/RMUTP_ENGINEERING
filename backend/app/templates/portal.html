@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sim-banner">Customer Portal (จำลอง) · แสดงเฉพาะข้อมูลของบริษัทคุณ <span class="en">You can only see your own company's data</span></p>
+<section class="card" aria-labelledby="pt-title">
+  <div class="card-head">
+    <div><span class="profile-id" id="pt-code"></span><h2 id="pt-title">บริษัทของฉัน</h2><p class="muted" id="pt-sub"></p></div>
+    <div class="row-actions"><button class="btn btn-primary" type="button" id="pt-new-ticket">ส่งคำร้อง / เปิด Ticket</button></div>
+  </div>
+  <div class="stat-grid" id="pt-stats"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="overview">ภาพรวม</button>
+    <button class="tab" role="tab" type="button" data-tab="projects">โครงการและสัญญา</button>
+    <button class="tab" role="tab" type="button" data-tab="quotations">ใบเสนอราคา</button>
+    <button class="tab" role="tab" type="button" data-tab="invoices">ใบแจ้งหนี้และใบเสร็จ</button>
+    <button class="tab" role="tab" type="button" data-tab="tickets">คำร้องและ Ticket</button>
+    <button class="tab" role="tab" type="button" data-tab="notifications">แจ้งเตือน<span class="count" id="cm-unread">0</span></button>
+  </div>
+  <div data-panel="overview" id="pt-overview"></div>
+  <div data-panel="projects" id="pt-projects" hidden></div>
+  <div data-panel="quotations" id="pt-quotations" hidden></div>
+  <div data-panel="invoices" id="pt-invoices" hidden></div>
+  <div data-panel="tickets" id="pt-tickets" hidden></div>
+  <div data-panel="notifications" hidden>
+    <div class="row-actions"><button class="btn btn-secondary btn-sm" type="button" id="pt-read-all">อ่านทั้งหมด</button></div>
+    <div class="notif-list" id="pt-notifs"></div>
+  </div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/helpdesk.js"></script><script src="/static/js/communications.js"></script><script src="/static/js/portal.js"></script>{% endblock %}

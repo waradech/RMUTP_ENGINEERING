@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="appr-title">
+  <div class="card-head">
+    <div>
+      <h2 id="appr-title">Workflow อนุมัติกลาง</h2>
+      <p class="muted">ใบลา ใบขอซื้อ ใบสั่งซื้อ เอกสาร ค่าใช้จ่าย ใบเสนอราคา และใบสำคัญจ่าย · ระบบตรวจว่าบัญชีนี้เป็นผู้อนุมัติของขั้นปัจจุบันทุกครั้ง</p>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-view="inbox" aria-selected="true">รออนุมัติ<span class="count" id="inbox-count">0</span></button>
+    <button class="tab" role="tab" type="button" data-view="mine" aria-selected="false">คำขอของฉัน</button>
+    <button class="tab" role="tab" type="button" data-view="history" aria-selected="false">ที่ฉันดำเนินการแล้ว</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table" id="appr-table">
+      <thead><tr>
+        <th scope="col">#</th><th scope="col">ประเภท</th><th scope="col">เรื่อง</th><th scope="col" class="num">จำนวนเงิน (บาท)</th>
+        <th scope="col">ผู้ขอ</th><th scope="col">ส่งเมื่อ</th><th scope="col">ขั้นตอน</th><th scope="col">สถานะ</th><th scope="col" class="col-actions">การทำงาน</th>
+      </tr></thead>
+      <tbody><tr><td colspan="9" class="muted">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<dialog class="dialog" id="req-dialog" aria-labelledby="req-title">
+  <div class="dialog-body">
+    <header class="dialog-head">
+      <span class="profile-id" id="req-meta"></span>
+      <h2 id="req-title">รายละเอียดคำขอ</h2>
+      <p class="muted" id="req-sub"></p>
+    </header>
+    <h3>ลำดับขั้นอนุมัติ</h3>
+    <ol class="steps" id="req-steps"></ol>
+    <h3>ประวัติการดำเนินงาน</h3>
+    <ol class="timeline" id="req-actions"></ol>
+    <form class="action-form" id="req-form" novalidate hidden>
+      <div class="field">
+        <label for="req-comment">ความเห็น / เหตุผล <span class="en">จำเป็นเมื่อไม่อนุมัติหรือส่งกลับแก้ไข</span></label>
+        <textarea id="req-comment" maxlength="500"></textarea>
+      </div>
+      <p class="form-error" id="req-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="submit" value="RETURN">ส่งกลับแก้ไข</button>
+        <button class="btn btn-dark" type="submit" value="REJECT">ไม่อนุมัติ</button>
+        <button class="btn btn-primary" type="submit" value="APPROVE">อนุมัติ</button>
+      </div>
+    </form>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ปิด</button>
+    </footer>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/approvals.js"></script>{% endblock %}

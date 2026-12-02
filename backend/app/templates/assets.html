@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="as-title">
+  <div class="card-head">
+    <div><h2 id="as-title">ทะเบียนทรัพย์สิน</h2><p class="muted">ค่าเสื่อมราคาจำลองแบบเส้นตรงรายเดือน · การโอนย้ายบันทึกประวัติและอัปเดตผู้ถือครอง/แผนกพร้อมกัน</p></div>
+    <div class="row-actions" id="as-actions"></div>
+  </div>
+  <div class="stat-grid" id="as-stats"></div>
+  <form class="toolbar" novalidate>
+    <div class="field"><label for="as-status">สถานะ</label><select id="as-status"><option value="">ทุกสถานะ</option><option value="IN_USE">ใช้งาน</option><option value="IN_STORAGE">เก็บในคลัง</option><option value="UNDER_REPAIR">ซ่อมบำรุง</option><option value="DISPOSED">จำหน่ายแล้ว</option></select></div>
+  </form>
+  <div id="as-table"></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/assets.js"></script>{% endblock %}

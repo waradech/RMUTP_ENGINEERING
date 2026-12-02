@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% import 'partials/icons.html' as ic %}
+{% block content %}
+<section class="card" aria-labelledby="crm-title">
+  <div class="card-head">
+    <div>
+      <h2 id="crm-title">ลูกค้าและการขาย</h2>
+      <p class="muted">ลูกค้า ผู้ติดต่อ ประวัติการติดต่อ · Leads · Sales Pipeline · ใบเสนอราคา (ส่งอนุมัติผ่าน Workflow) · สัญญา</p>
+    </div>
+    <div class="row-actions" id="crm-actions"></div>
+  </div>
+  <div class="stat-grid" id="crm-stats"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="customers" aria-selected="true">ลูกค้า</button>
+    <button class="tab" role="tab" type="button" data-tab="leads" aria-selected="false">Leads</button>
+    <button class="tab" role="tab" type="button" data-tab="pipeline" aria-selected="false">Pipeline</button>
+    <button class="tab" role="tab" type="button" data-tab="quotations" aria-selected="false">ใบเสนอราคา</button>
+    <button class="tab" role="tab" type="button" data-tab="contracts" aria-selected="false">สัญญา</button>
+  </div>
+  <div data-panel="customers">
+    <form class="toolbar" id="cust-filter" novalidate>
+      <div class="field field-grow"><label for="cust-q">ค้นหา</label><input id="cust-q" type="search" maxlength="100" placeholder="ชื่อบริษัทหรือรหัสลูกค้า"></div>
+      <div class="field"><label for="cust-status">สถานะ</label><select id="cust-status"><option value="">ทุกสถานะ</option><option value="ACTIVE">ลูกค้าปัจจุบัน</option><option value="PROSPECT">ลูกค้าเป้าหมาย</option><option value="INACTIVE">ไม่ใช้งาน</option></select></div>
+    </form>
+    <div class="table-wrap"><table class="data-table" id="cust-table"><thead><tr>
+      <th scope="col">รหัส</th><th scope="col">บริษัท</th><th scope="col">อุตสาหกรรม</th><th scope="col">สถานะ</th><th scope="col" class="num">ผู้ติดต่อ</th>
+      <th scope="col" class="num">โอกาสขายเปิด (บาท)</th><th scope="col" class="num">สัญญาที่มีผล</th><th scope="col" class="col-actions"></th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div data-panel="leads" hidden>
+    <div class="table-wrap"><table class="data-table" id="lead-table"><thead><tr>
+      <th scope="col">บริษัท</th><th scope="col">ผู้ติดต่อ</th><th scope="col">ที่มา</th><th scope="col">ผู้ดูแล</th><th scope="col">สถานะ</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div data-panel="pipeline" hidden>
+    <p class="muted small">มูลค่าถ่วงน้ำหนัก = มูลค่าคาดการณ์ x โอกาสปิดการขาย (%) ปัดเป็นบาทเต็มแบบ ROUND_HALF_UP</p>
+    <div class="board" id="pipe-board"></div>
+  </div>
+  <div data-panel="quotations" hidden>
+    <div class="table-wrap"><table class="data-table" id="quote-table"><thead><tr>
+      <th scope="col">เลขที่</th><th scope="col">ลูกค้า</th><th scope="col">วันที่</th><th scope="col" class="num">ก่อน VAT</th><th scope="col" class="num">รวม VAT</th>
+      <th scope="col">สถานะ</th><th scope="col">อนุมัติ</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div data-panel="contracts" hidden>
+    <div class="table-wrap"><table class="data-table" id="contract-table"><thead><tr>
+      <th scope="col">เลขที่</th><th scope="col">ลูกค้า</th><th scope="col">โครงการ</th><th scope="col">ใบเสนอราคา</th><th scope="col">ระยะเวลา</th>
+      <th scope="col" class="num">มูลค่า (บาท)</th><th scope="col">สถานะ</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<dialog class="dialog is-wide" id="cust-dialog" aria-labelledby="cd-title">
+  <div class="dialog-body">
+    <header class="dialog-head"><span class="profile-id" id="cd-code"></span><h2 id="cd-title">ลูกค้า</h2><p class="muted" id="cd-sub"></p></header>
+    <div id="cd-body" class="stack"></div>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ปิด</button></footer>
+  </div>
+</dialog>
+
+<dialog class="dialog" id="form-dialog" aria-labelledby="fd-title">
+  <form id="form-dialog-form" novalidate>
+    <header class="dialog-head"><h2 id="fd-title">แบบฟอร์ม</h2><p class="muted" id="fd-sub"></p></header>
+    <div class="form-grid" id="fd-fields"></div>
+    <p class="form-error" id="fd-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit" id="fd-submit">บันทึก</button></footer>
+  </form>
+</dialog>
+
+<dialog class="dialog is-workspace" id="quote-dialog" aria-labelledby="qd-title">
+  <form id="quote-form" novalidate>
+    <header class="dialog-head"><h2 id="qd-title">ใบเสนอราคา</h2><p class="muted">ยอดแต่ละบรรทัด = จำนวน x ราคาต่อหน่วย ปัดเป็นบาทเต็มแบบ ROUND_HALF_UP · VAT จำลองตามค่าตั้งของระบบ</p></header>
+    <div class="workspace is-lines">
+    <div class="ws-main">
+    <p class="ws-label">{{ ic.icon('edit') }}ข้อมูลใบเสนอราคาและรายการ</p>
+    <div class="form-grid">
+      <div class="field"><label for="q-customer">ลูกค้า</label><select id="q-customer" required></select></div>
+      <div class="field"><label for="q-opp">Opportunity (ไม่บังคับ)</label><select id="q-opp"></select></div>
+      <div class="field"><label for="q-issue">วันที่ออก</label><input id="q-issue" type="date" required></div>
+      <div class="field"><label for="q-valid">ใช้ได้ถึง</label><input id="q-valid" type="date"></div>
+    </div>
+    <div class="line-editor" id="q-lines"></div>
+    <div class="row-actions"><button class="btn btn-secondary btn-sm" type="button" id="q-add-line">เพิ่มรายการ</button></div>
+    <dl class="totals" id="q-totals"></dl>
+    <p class="form-error" id="q-error" role="alert" hidden></p>
+    </div>
+    <aside class="ws-side" aria-label="ตัวอย่างใบเสนอราคาและข้อกำหนด">
+      <p class="ws-label">{{ ic.icon('eye') }}Live Preview</p>
+      <div class="preview-card" id="quote-preview" aria-live="polite">
+        <div class="pv-head">
+          <span class="pv-badge">{{ ic.icon('file') }}</span>
+          <div class="pv-title"><span class="pv-id" id="qp-no">ใบเสนอราคา (ร่าง)</span><span class="pv-name is-placeholder" id="qp-customer">ยังไม่เลือกลูกค้า</span></div>
+        </div>
+        <ul class="pv-list" id="qp-meta"></ul>
+        <ul class="pv-list" id="qp-lines"></ul>
+        <ul class="pv-list" id="qp-sum"></ul>
+        <div class="pv-total"><span class="muted">รวมทั้งสิ้น</span><strong id="qp-total">0 บาท</strong></div>
+        <ul class="checklist" id="qp-check"></ul>
+      </div>
+      <div class="tips">
+        <p class="ws-label">{{ ic.icon('info') }}Tips / ข้อกำหนดระบบ</p>
+        <ul>
+          <li>ยอดแต่ละบรรทัดปัดเป็นบาทเต็มแบบ <strong>ROUND_HALF_UP</strong> ก่อนรวม แล้วคิด VAT จำลองจากยอดรวม</li>
+          <li>บันทึกแล้วเป็นร่าง กด <strong>ส่งอนุมัติ</strong> เพื่อเข้า Workflow (Sales Manager) ผู้สร้างอนุมัติเองไม่ได้</li>
+          <li>อนุมัติแล้วสถานะเป็น SENT ลูกค้าตอบรับ/ปฏิเสธได้ใน Customer Portal</li>
+          <li>วันหมดอายุต้องไม่ก่อนวันที่ออก แก้ไขได้เฉพาะใบที่ยังไม่ส่งหรือถูกส่งกลับ</li>
+        </ul>
+      </div>
+    </aside>
+    </div>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit">บันทึกใบเสนอราคา</button></footer>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/crm.js"></script>{% endblock %}

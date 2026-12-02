@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="pc-title">
+  <div class="card-head">
+    <div><h2 id="pc-title">จัดซื้อ</h2><p class="muted">ใบขอซื้อ (PR) → อนุมัติ → ใบสั่งซื้อ (PO) → อนุมัติ → ส่งผู้ขาย → รับสินค้า (GR รับบางส่วนได้) เข้าคลัง</p></div>
+    <div class="row-actions" id="pc-actions"></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="pr">ใบขอซื้อ (PR)</button>
+    <button class="tab" role="tab" type="button" data-tab="po">ใบสั่งซื้อ (PO)</button>
+    <button class="tab" role="tab" type="button" data-tab="gr">ใบรับสินค้า (GR)</button>
+  </div>
+  <div data-panel="pr" id="pr-panel"></div>
+  <div data-panel="po" id="po-panel" hidden></div>
+  <div data-panel="gr" id="gr-panel" hidden></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/procurement.js"></script>{% endblock %}

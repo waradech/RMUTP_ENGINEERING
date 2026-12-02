@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import 'partials/icons.html' as ic %}
+{% block content %}
+<section class="card" aria-labelledby="pw-title">
+  <div class="card-head">
+    <div>
+      <h2 id="pw-title">งานในโครงการ</h2>
+      <p class="muted" id="pw-caption">เลือกโครงการเพื่อจัดการ Milestones, Tasks และ Timesheets</p>
+    </div>
+    <div class="row-actions" id="pw-actions"></div>
+  </div>
+  <form class="toolbar" novalidate>
+    <div class="field field-grow">
+      <label for="pw-project">โครงการ <span class="en">Project</span></label>
+      <select id="pw-project" disabled><option value="">กำลังโหลด…</option></select>
+    </div>
+  </form>
+  <div class="empty-hint" id="pw-empty" role="status" hidden>
+    {{ ic.icon('info', 'empty-hint-ico') }}
+    <div>
+      <strong>ยังไม่มีโครงการที่บัญชีนี้เข้าถึงได้</strong>
+      <p>บัญชีนี้ยังไม่ได้รับมอบหมายให้ดูแลโครงการใด (หากต้องการทดสอบจัดการงานโครงการ กรุณาเข้าสู่ระบบด้วยบัญชี pm, teamlead, developer หรือ superadmin)</p>
+    </div>
+  </div>
+  <div class="stat-grid" id="pw-stats"></div>
+</section>
+
+<section class="card" id="pw-body" hidden aria-label="รายละเอียดงานในโครงการ">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="board" aria-selected="true">Kanban</button>
+    <button class="tab" role="tab" type="button" data-tab="gantt" aria-selected="false">Gantt</button>
+    <button class="tab" role="tab" type="button" data-tab="milestones" aria-selected="false">Milestones</button>
+    <button class="tab" role="tab" type="button" data-tab="timesheets" aria-selected="false">Timesheets</button>
+  </div>
+  <p class="info-line" id="pw-closed" hidden>โครงการนี้ปิดแล้ว ดูข้อมูลได้อย่างเดียว</p>
+  <div data-panel="board"><div class="board" id="pw-board"></div><p class="muted small">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือใช้ช่องเลือกสถานะในการ์ด · งานเกินกำหนดมีแถบซ้ายสีเข้ม</p></div>
+  <div data-panel="gantt" hidden><div class="gantt-wrap" id="pw-gantt"></div><p class="muted small">แถบอ่อน = ช่วงงาน, แถบเข้ม = ความคืบหน้า, ข้าวหลามตัด = Milestone, เส้นประ = วันนี้</p></div>
+  <div data-panel="milestones" hidden>
+    <div class="table-wrap"><table class="data-table" id="pw-milestones">
+      <thead><tr><th scope="col">Milestone</th><th scope="col">กำหนด</th><th scope="col">เสร็จเมื่อ</th><th scope="col">งาน</th><th scope="col">สถานะ</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead>
+      <tbody></tbody></table></div>
+  </div>
+  <div data-panel="timesheets" hidden>
+    <form class="toolbar" id="ts-filter" novalidate>
+      <div class="field"><label for="ts-emp">พนักงาน</label><select id="ts-emp"></select></div>
+      <div class="field"><label for="ts-from">ตั้งแต่</label><input id="ts-from" type="date"></div>
+      <div class="field"><label for="ts-to">ถึง</label><input id="ts-to" type="date"></div>
+    </form>
+    <div class="table-wrap"><table class="data-table" id="pw-timesheets">
+      <thead><tr><th scope="col">วันที่</th><th scope="col">พนักงาน</th><th scope="col">งาน</th><th scope="col" class="num">ชั่วโมง</th><th scope="col">รายละเอียด</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="3">รวม</td><td class="num" id="ts-total">0</td><td colspan="2"></td></tr></tfoot></table></div>
+    <p class="muted small">บันทึกได้เฉพาะวันที่เป็นสมาชิกโครงการ · ช่วงละ 0.25 ชม. รวมไม่เกิน 24 ชม./วัน · แก้/ลบของตนเองได้ภายใน 14 วัน (ผู้จัดการโครงการแก้ได้ทุกรายการ)</p>
+  </div>
+</section>
+
+<dialog class="dialog" id="task-dialog" aria-labelledby="task-title">
+  <form id="task-form" novalidate>
+    <header class="dialog-head"><h2 id="task-title">งาน</h2></header>
+    <div class="form-grid">
+      <div class="field field-span"><label for="t-title">ชื่องาน</label><input id="t-title" required maxlength="200"></div>
+      <div class="field"><label for="t-assignee">ผู้รับผิดชอบ</label><select id="t-assignee"></select></div>
+      <div class="field"><label for="t-milestone">Milestone</label><select id="t-milestone"></select></div>
+      <div class="field"><label for="t-priority">ความสำคัญ</label><select id="t-priority"><option value="LOW">ต่ำ</option><option value="MEDIUM" selected>ปานกลาง</option><option value="HIGH">สูง</option><option value="URGENT">ด่วน</option></select></div>
+      <div class="field"><label for="t-status">สถานะ</label><select id="t-status"><option value="TODO">ต้องทำ</option><option value="IN_PROGRESS">กำลังทำ</option><option value="REVIEW">รอตรวจ</option><option value="DONE">เสร็จ</option></select></div>
+      <div class="field"><label for="t-start">เริ่ม</label><input id="t-start" type="date"></div>
+      <div class="field"><label for="t-due">กำหนดส่ง</label><input id="t-due" type="date"></div>
+      <div class="field"><label for="t-progress">ความคืบหน้า (%)</label><input id="t-progress" type="number" min="0" max="100" step="5"></div>
+      <div class="field field-span"><label for="t-desc">รายละเอียด</label><textarea id="t-desc" maxlength="4000"></textarea></div>
+    </div>
+    <p class="form-error" id="task-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="task-delete" hidden>ลบงาน</button>
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">บันทึกงาน</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="ms-dialog" aria-labelledby="ms-title">
+  <form id="ms-form" novalidate>
+    <header class="dialog-head"><h2 id="ms-title">Milestone</h2></header>
+    <div class="form-grid">
+      <div class="field field-span"><label for="m-name">ชื่อ Milestone</label><input id="m-name" required maxlength="150"></div>
+      <div class="field"><label for="m-due">กำหนดเสร็จ</label><input id="m-due" type="date" required></div>
+    </div>
+    <p class="form-error" id="ms-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit">บันทึก</button></footer>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="ts-dialog" aria-labelledby="ts-title">
+  <form id="ts-form" novalidate>
+    <header class="dialog-head"><h2 id="ts-title">บันทึกชั่วโมงทำงาน</h2><p class="muted" id="ts-sub"></p></header>
+    <div class="form-grid">
+      <div class="field"><label for="s-date">วันที่ทำงาน</label><input id="s-date" type="date" required></div>
+      <div class="field"><label for="s-hours">ชั่วโมง</label><input id="s-hours" type="number" min="0.25" max="24" step="0.25" required></div>
+      <div class="field field-span"><label for="s-task">งาน (ไม่บังคับ)</label><select id="s-task"></select></div>
+      <div class="field field-span"><label for="s-desc">รายละเอียด</label><input id="s-desc" maxlength="300"></div>
+    </div>
+    <p class="form-error" id="ts-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit">บันทึก</button></footer>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/project_work.js"></script>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="hd-title">
+  <div class="card-head">
+    <div><h2 id="hd-title">Helpdesk</h2><p class="muted" id="hd-sub">แจ้งปัญหาและติดตามสถานะ · ทีมซัพพอร์ตเห็นทุกตั๋วและเขียนบันทึกภายในที่ผู้แจ้งไม่เห็นได้</p></div>
+    <div class="row-actions" id="hd-actions"></div>
+  </div>
+  <div class="stat-grid" id="hd-stats"></div>
+  <form class="toolbar" novalidate>
+    <div class="field"><label for="hd-status">สถานะ</label><select id="hd-status"><option value="">ทุกสถานะ</option><option value="OPEN">เปิดใหม่</option><option value="IN_PROGRESS">กำลังดำเนินการ</option><option value="WAITING">รอผู้แจ้ง</option><option value="RESOLVED">แก้ไขแล้ว</option><option value="CLOSED">ปิดแล้ว</option></select></div>
+    <div class="field" id="hd-scope-field" hidden><label for="hd-scope">มุมมอง</label><select id="hd-scope"><option value="auto">ทุกตั๋ว</option><option value="assigned">ที่ฉันรับผิดชอบ</option><option value="mine">ที่ฉันแจ้ง</option></select></div>
+  </form>
+  <div id="hd-table"></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/helpdesk.js"></script>{% endblock %}

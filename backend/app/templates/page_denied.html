@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card empty-state" aria-labelledby="denied-title">
+  <h2 id="denied-title">บัญชีนี้ไม่มีสิทธิ์เปิดหน้านี้</h2>
+  <p>หน้านี้ต้องมีสิทธิ์ <code>{{ required_perm }}</code> ระบบตรวจสิทธิ์ที่ Backend ทุกครั้ง การซ่อนเมนูเป็นเพียงความสะดวกในการใช้งาน</p>
+  <p class="muted">ลองเข้าสู่ระบบด้วยบัญชีทดลองอื่นตามตารางในหน้าเข้าสู่ระบบ หรือใน README.md</p>
+</section>
+{% endblock %}

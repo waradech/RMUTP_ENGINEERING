@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="sim-banner" id="pr-disclaimer">ระบบจำลองเพื่อการศึกษา: อัตราประกันสังคม OT และขั้นภาษีเป็นค่าสมมติที่ปรับได้ ไม่ใช่อัตราตามกฎหมายปัจจุบัน ไม่ใช่ระบบยื่นภาษี และไม่มีการจ่ายเงินจริง <span class="en">Payroll Simulator · educational use only</span></p>
+
+<section class="card" aria-labelledby="runs-title">
+  <div class="card-head">
+    <div>
+      <h2 id="runs-title">รอบเงินเดือน</h2>
+      <p class="muted">DRAFT → CALCULATED → APPROVED → PAID_SIMULATED · ฐานเงินเดือน = รายการล่าสุดที่มีผลไม่เกินวันสุดท้ายของเดือนที่คำนวณ</p>
+    </div>
+    {% if can['payroll:create'] %}
+    <form class="clock-actions" id="run-form" novalidate>
+      <div class="field"><label for="run-month">งวด (เดือน)</label><input id="run-month" type="month" required></div>
+      <button class="btn btn-primary" type="submit">สร้างรอบ</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="form-error" id="run-error" role="alert" hidden></p>
+  <div class="table-wrap">
+    <table class="data-table" id="runs-table">
+      <thead><tr>
+        <th scope="col">รอบ</th><th scope="col">งวด</th><th scope="col">สถานะ</th><th scope="col" class="num">พนักงาน</th>
+        <th scope="col" class="num">รวมรายรับ</th><th scope="col" class="num">ประกันสังคม</th><th scope="col" class="num">ภาษีจำลอง</th>
+        <th scope="col" class="num">รวมสุทธิ</th><th scope="col" class="col-actions">การทำงาน</th>
+      </tr></thead>
+      <tbody><tr><td colspan="9" class="muted">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<div id="run-detail" class="stack" aria-live="polite"></div>
+
+<section class="card" aria-labelledby="rates-title">
+  <div class="card-head">
+    <div>
+      <h2 id="rates-title">อัตราจำลอง</h2>
+      <p class="muted">ใช้คำนวณรอบที่ยังไม่อนุมัติ (รอบที่อนุมัติแล้วเก็บค่าตามเวลาคำนวณไว้ ไม่เปลี่ยนตาม){% if not can['payroll:update'] %} · บัญชีนี้ดูได้อย่างเดียว{% endif %}</p>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="table-wrap">
+      <table class="data-table" id="settings-table">
+        <thead><tr><th scope="col">ค่าตั้ง</th><th scope="col" class="num">ค่า</th><th scope="col" class="col-actions"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="stack">
+      <div class="table-wrap">
+        <table class="data-table" id="brackets-table">
+          <caption class="muted small">ขั้นภาษีจำลอง (เงินได้สุทธิต่อปี ช่วง (min, max])</caption>
+          <thead><tr><th scope="col" class="num">เกิน (บาท)</th><th scope="col" class="num">ถึง (บาท)</th><th scope="col" class="num">อัตรา %</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      {% if can['payroll:update'] %}
+      <div class="row-actions">
+        <button class="btn btn-secondary btn-sm" type="button" id="br-add">เพิ่มขั้น</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="br-remove">ลบขั้นสุดท้าย</button>
+        <button class="btn btn-primary btn-sm" type="button" id="br-save">บันทึกขั้นภาษี</button>
+      </div>
+      {% endif %}
+      <p class="form-error" id="rates-error" role="alert" hidden></p>
+    </div>
+  </div>
+</section>
+
+<dialog class="dialog" id="slip-dialog" aria-labelledby="slip-title">
+  <div class="dialog-body">
+    <h2 id="slip-title" class="visually-hidden">สลิปเงินเดือน</h2>
+    <div id="slip-body"></div>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ปิด</button></footer>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/payroll.js"></script>{% endblock %}

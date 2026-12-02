@@ -1,0 +1,93 @@
+{% import 'partials/icons.html' as ic -%}
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ user.csrf_token }}">
+  <meta name="color-scheme" content="dark">
+  <title>{{ page_th }} · RMUTP ENGINEERING</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="app{% if is_customer %} is-customer{% endif %}" data-page="{{ active }}" data-perms='{{ can | tojson }}' data-emp="{{ user.emp_id or '' }}">
+  {{ ic.sprite() }}
+  <a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
+
+  <aside class="sidebar" id="sidebar" aria-label="เมนูหลัก">
+    <div class="brand">
+      {{ ic.logo('brand-logo') }}
+      <span class="brand-text">
+        <strong>RMUTP ENGINEERING</strong>
+        <small>{{ 'Customer Portal (จำลอง)' if is_customer else 'ERP จำลองเพื่อการศึกษา' }}</small>
+      </span>
+    </div>
+    <nav aria-label="{{ 'เมนู Customer Portal' if is_customer else 'เมนูตามสิทธิ์ของบัญชี' }}">
+      {% for group in nav %}
+      {% set open = group.active or nav | length == 1 %}
+      <div class="nav-group{% if group.active %} is-active{% endif %}">
+        <button class="nav-group-btn" type="button" aria-expanded="{{ 'true' if open else 'false' }}" aria-controls="nav-g{{ loop.index }}">
+          <span class="nav-bar" aria-hidden="true"></span>
+          {{ ic.icon(group.icon, 'nav-ico') }}
+          <span class="nav-group-text"><span class="nav-heading">{{ group.th }}</span><span class="nav-heading-en">{{ group.en }}</span></span>
+          {{ ic.icon('chevron', 'nav-chev') }}
+        </button>
+        <ul class="nav-list" id="nav-g{{ loop.index }}"{% if not open %} hidden{% endif %}>
+          {% for item in group.links %}
+          <li>
+            <a class="nav-link{% if item.active %} is-active{% endif %}" href="{{ item.path }}"{% if item.active %} aria-current="page"{% endif %}>
+              <span class="nav-dot" aria-hidden="true"></span>
+              {{ ic.icon(item.icon, 'nav-sub-ico') }}
+              <span class="nav-text"><span class="nav-th">{{ item.th }}</span><span class="nav-en">{{ item.en }}</span></span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </nav>
+    <p class="sidebar-note">{% if is_customer %}Customer Portal: เห็นเฉพาะข้อมูลของบริษัทตนเอง · {% endif %}ข้อมูลทั้งหมดเป็นข้อมูลสมมติ ไม่ใช่ระบบจริง</p>
+    <div class="sys-panel" aria-label="เวลาและสถานะระบบ">
+      <time class="sys-time" id="sys-time">--:--:--</time>
+      <span class="sys-date" id="sys-date">เวลาประเทศไทย</span>
+      <span class="sys-status" id="sys-status" data-state="checking"><span class="sys-dot" aria-hidden="true"></span><span id="sys-status-text">CHECKING…</span></span>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">{{ ic.icon('menu') }}<span>เมนู</span></button>
+      <div class="page-title">
+        <p class="greeting">สวัสดี, <strong>{{ user.display_name }}</strong></p>
+        <h1>{{ page_th }}</h1>
+        <p class="page-en">{{ page_en }}</p>
+      </div>
+      <form class="quick-search" id="quick-search-form" role="search" novalidate>
+        <label class="visually-hidden" for="quick-search">ค้นหาเมนูด่วน</label>
+        {{ ic.icon('search', 'qs-ico') }}
+        <input id="quick-search" type="search" list="quick-search-list" placeholder="ค้นหาเมนูด่วน เช่น ลา, คลัง, รายงาน" autocomplete="off" maxlength="60">
+        <datalist id="quick-search-list"></datalist>
+      </form>
+      <div class="user-box">
+        <a class="btn btn-ghost btn-sm notif-link" id="notif-link" href="{{ '/app/portal?tab=notifications' if is_customer else '/app/communications' }}" aria-label="การแจ้งเตือน">{{ ic.icon('bell') }}<span class="notif-text">แจ้งเตือน</span> <span class="notif-count" id="notif-count" hidden>0</span></a>
+        <div class="profile-capsule">
+          <span class="capsule-avatar" aria-hidden="true">{{ ic.icon('user') }}</span>
+          <div class="user-meta">
+            <strong>{{ user.display_name }}</strong>
+            <span>{{ user.username }} · {{ user.roles | sort | join(', ') }}</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="logout-btn" type="button" aria-label="ออกจากระบบ">{{ ic.icon('logout') }}<span>ออกจากระบบ</span></button>
+      </div>
+    </header>
+
+    <main id="main" class="content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/js/api.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

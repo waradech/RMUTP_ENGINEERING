@@ -1,0 +1,84 @@
+{#- ไอคอนลายเส้นของระบบ (Inline SVG วาดเอง ไม่พึ่งไลบรารี/ฟอนต์ไอคอน/CDN)
+    - sprite(): วาง <symbol> ทั้งหมดครั้งเดียวต้น <body> (base.html, login.html)
+    - icon(name, cls): <svg><use href="#i-name"> ใช้ใน template; ฝั่ง JS ใช้ RE.icon(name) ที่อ้าง symbol ชุดเดียวกัน
+    - ทุกไอคอนเป็น viewBox 0 0 24 24 ลายเส้นสี currentColor (ความหนา/ปลายเส้นกำหนดใน app.css .ico) -#}
+{%- set ICONS = {
+  'grid': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  'trend': '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  'layers': '<path d="M12 3 2 8l10 5 10-5z"/><path d="m2 12.5 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+  'idcard': '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.8-1.8 2-2.6 3.5-2.6s2.7.8 3.5 2.6"/><path d="M15 10h3M15 14h3"/>',
+  'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6.5 8-6.5s7 2.5 8 6.5"/>',
+  'folder': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  'history': '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/>',
+  'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  'calendar': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  'kanban': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M5.5 7h1.5M11 7h2M17 7h1.5"/>',
+  'briefcase': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12.5h18"/>',
+  'coins': '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11.2c3.4.2 6 1.4 6 2.8v4c0 1.7-2.7 3-6 3-2.2 0-4.2-.6-5.2-1.5"/>',
+  'cart': '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 7H6"/>',
+  'box': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  'monitor': '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>',
+  'approve': '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  'receipt': '<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  'file': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  'headset': '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-3"/>',
+  'megaphone': '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M18.5 8.5a5 5 0 0 1 0 7M8 15l1.5 5h2.5l-1.2-4"/>',
+  'banknote': '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+  'chart': '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5" rx=".5"/><rect x="12" y="8" width="3" height="9" rx=".5"/><rect x="17" y="5" width="3" height="12" rx=".5"/>',
+  'shield': '<path d="M12 3 4.5 6v6c0 4.5 3.2 8 7.5 9 4.3-1 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  'building': '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8.5 7h1M14.5 7h1M8.5 11h1M14.5 11h1"/>',
+  'message': '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  'flow': '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v4a3 3 0 0 0 3 3h6M13 14l2 2-2 2"/>',
+  'plus': '<path d="M12 5v14M5 12h14"/>',
+  'save': '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
+  'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  'check': '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  'x': '<path d="M6 6l12 12M18 6 6 18"/>',
+  'x-circle': '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+  'undo': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  'upload': '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  'download': '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  'send': '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
+  'trash': '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
+  'edit': '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+  'eye': '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  'logout': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  'login': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/>',
+  'inbox': '<path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/>',
+  'transfer': '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  'calc': '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  'wallet': '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5z"/>',
+  'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  'lock': '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  'unlock': '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.7-1.5"/>',
+  'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  'bell': '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  'chevron': '<path d="m6 9 6 6 6-6"/>',
+  'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  'refresh': '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+  'info': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+  'spark': '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  'eye-off': '<path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  'database': '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+} -%}
+
+{#- โลโก้ RMUTP ENGINEERING: ลูกบาศก์ไอโซเมตริก (โมดูลวิศวกรรม) 3 ด้านไล่แสงเขียวมรกต ด้านบนมีสัญลักษณ์โค้ด </> ด้านข้างเป็นลายวงจร
+    ต้องตรงกับ backend/app/static/img/logo.svg (favicon) ทุก element — pytest ตรวจ -#}
+{%- set LOGO_DEFS = '<linearGradient id="rl-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#059669"/></linearGradient><linearGradient id="rl-left" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#064E3B"/></linearGradient><linearGradient id="rl-right" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#0D281E"/></linearGradient>' -%}
+{%- set LOGO_BODY = '<path d="M24 3 43 14 24 25 5 14z" fill="url(#rl-top)"/><path d="M5 14 24 25v20L5 34z" fill="url(#rl-left)"/><path d="M43 14 24 25v20l19-11z" fill="url(#rl-right)"/><path d="M24 3 43 14 24 25 5 14z" fill="#F3F4F6" fill-opacity=".12"/><path d="M5 14 24 3l19 11" fill="none" stroke="#F3F4F6" stroke-opacity=".5" stroke-width="1"/><path d="M5 14 24 25 43 14M24 25v20" fill="none" stroke="#0D281E" stroke-opacity=".7" stroke-width="1"/><path d="M19.5 11.2 15.6 14l3.9 2.8M28.5 11.2l3.9 2.8-3.9 2.8M25.6 9.6l-3.2 8.8" fill="none" stroke="#0D281E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21.5l5.5 3.2v6l4 2.3" fill="none" stroke="#10B981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="33.3" r="1.6" fill="#10B981"/><path d="M39 21.5l-5.5 3.2v6l-4 2.3" fill="none" stroke="#10B981" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="33.3" r="1.6" fill="#10B981"/>' -%}
+
+{% macro sprite() -%}
+<svg class="icon-sprite" aria-hidden="true" focusable="false"><defs>{{ LOGO_DEFS | safe }}
+{%- for name, body in ICONS.items() %}<symbol id="i-{{ name }}" viewBox="0 0 24 24">{{ body | safe }}</symbol>{% endfor -%}
+<symbol id="rmutp-logo" viewBox="0 0 48 48">{{ LOGO_BODY | safe }}</symbol>
+</defs></svg>
+{%- endmacro %}
+
+{% macro logo(cls='') -%}
+<svg class="logo{{ ' ' ~ cls if cls }}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#rmutp-logo"></use></svg>
+{%- endmacro %}
+
+{% macro icon(name, cls='') -%}
+<svg class="ico{{ ' ' ~ cls if cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}

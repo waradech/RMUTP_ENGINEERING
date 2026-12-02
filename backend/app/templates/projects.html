@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% import 'partials/icons.html' as ic %}
+{% block content %}
+<section class="card" aria-labelledby="proj-title">
+  <div class="card-head">
+    <div>
+      <h2 id="proj-title">รายการโครงการ</h2>
+      <p class="muted" id="proj-count">กำลังโหลด…</p>
+    </div>
+    {% if can['project:create'] %}
+    <button class="btn btn-primary" id="open-add-project" type="button">สร้างโครงการ</button>
+    {% endif %}
+  </div>
+  <form class="toolbar" id="proj-filter" novalidate>
+    <div class="field">
+      <label for="p-status-filter">สถานะ <span class="en">Status</span></label>
+      <select id="p-status-filter">
+        <option value="">ทุกสถานะ</option>
+        <option value="PLANNING">วางแผน</option>
+        <option value="ACTIVE">กำลังดำเนินการ</option>
+        <option value="ON_HOLD">พักชั่วคราว</option>
+        <option value="COMPLETED">เสร็จสิ้น</option>
+        <option value="CANCELLED">ยกเลิก</option>
+      </select>
+    </div>
+  </form>
+  <div class="table-wrap">
+    <table class="data-table" id="proj-table">
+      <thead>
+        <tr>
+          <th scope="col">รหัส</th>
+          <th scope="col">ชื่อโครงการ</th>
+          <th scope="col">ลูกค้า</th>
+          <th scope="col">ผู้จัดการ</th>
+          <th scope="col" class="num">มูลค่า (บาท)</th>
+          <th scope="col">ระยะเวลา</th>
+          <th scope="col" class="num">สมาชิก</th>
+          <th scope="col">สถานะ</th>
+          <th scope="col" class="col-actions">การทำงาน</th>
+        </tr>
+      </thead>
+      <tbody><tr><td colspan="9" class="muted">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="project-detail" class="result-area" aria-live="polite"></section>
+
+{% if can['project:create'] %}
+<dialog class="dialog is-workspace" id="add-project-dialog" aria-labelledby="add-proj-title">
+  <form id="add-project-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="add-proj-title">สร้างโครงการใหม่</h2>
+      <p class="muted"><code>POST /projects</code> · มูลค่าเก็บเป็นบาทเต็ม</p>
+    </header>
+    <div class="workspace">
+    <div class="ws-main">
+    <p class="ws-label">{{ ic.icon('edit') }}ข้อมูลโครงการ</p>
+    <div class="form-grid">
+      <div class="field"><label for="n-id">รหัสโครงการ</label><input id="n-id" required pattern="P[0-9]{3,6}" maxlength="7" spellcheck="false"></div>
+      <div class="field field-span"><label for="n-name">ชื่อโครงการ</label><input id="n-name" required maxlength="200"></div>
+      <div class="field"><label for="n-customer">ลูกค้า</label><select id="n-customer"><option value="">— โครงการภายใน —</option></select></div>
+      <div class="field"><label for="n-manager">ผู้จัดการโครงการ</label><select id="n-manager"><option value="">— ยังไม่กำหนด —</option></select></div>
+      <div class="field"><label for="n-value">มูลค่าโครงการ (บาท)</label><input id="n-value" type="number" min="0" step="1" inputmode="numeric" required></div>
+      <div class="field"><label for="n-budget">งบประมาณ (ไม่บังคับ)</label><input id="n-budget" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="n-start">วันเริ่ม</label><input id="n-start" type="date"></div>
+      <div class="field"><label for="n-end">วันสิ้นสุด</label><input id="n-end" type="date"></div>
+      <div class="field">
+        <label for="n-status">สถานะเริ่มต้น</label>
+        <select id="n-status"><option value="ACTIVE">กำลังดำเนินการ</option><option value="PLANNING">วางแผน</option></select>
+      </div>
+      <div class="field field-span"><label for="n-desc">รายละเอียด (ไม่บังคับ)</label><textarea id="n-desc" rows="2"></textarea></div>
+    </div>
+    <p class="form-error" id="add-project-error" role="alert" hidden></p>
+    </div>
+    <aside class="ws-side" aria-label="ตัวอย่างข้อมูลและข้อกำหนด">
+      <p class="ws-label">{{ ic.icon('eye') }}Live Preview</p>
+      <div class="preview-card" id="proj-preview" aria-live="polite">
+        <div class="pv-head">
+          <span class="pv-badge">{{ ic.icon('folder') }}</span>
+          <div class="pv-title"><span class="pv-id" id="pp-id">P—</span><span class="pv-name is-placeholder" id="pp-name">ชื่อโครงการ</span></div>
+        </div>
+        <div class="pv-tags" id="pp-tags"></div>
+        <ul class="pv-list" id="pp-list"></ul>
+        <div class="pv-total"><span class="muted">มูลค่าโครงการ</span><strong id="pp-value">0 บาท</strong></div>
+        <div class="meter" id="pp-meter" title="งบประมาณเทียบมูลค่า"><span id="pp-meter-bar"></span></div>
+        <p class="muted small" id="pp-meter-text"></p>
+        <ul class="checklist" id="pp-check"></ul>
+      </div>
+      <div class="tips">
+        <p class="ws-label">{{ ic.icon('info') }}Tips / ข้อกำหนดระบบ</p>
+        <ul>
+          <li>รหัสโครงการรูปแบบ <strong>P</strong> ตามด้วยตัวเลข 3–6 หลัก และต้องไม่ซ้ำ</li>
+          <li>มูลค่าและงบประมาณเก็บเป็นบาทเต็ม (BIGINT) ไม่ติดลบ</li>
+          <li>หลังสร้างแล้วกด <strong>มอบหมาย</strong> เพื่อเพิ่มสมาชิก สัดส่วนเวลาของงานที่เปิดอยู่ของแต่ละคนรวมไม่เกิน 100%</li>
+          <li>เปลี่ยนเป็น COMPLETED/CANCELLED แล้วระบบปิดการมอบหมายที่เปิดอยู่ให้อัตโนมัติ</li>
+        </ul>
+      </div>
+    </aside>
+    </div>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">สร้างโครงการ</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="dialog" id="assign-dialog" aria-labelledby="assign-title">
+  <form id="assign-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="assign-title">มอบหมายพนักงานเข้าโครงการ</h2>
+      <p class="muted" id="assign-target"></p>
+    </header>
+    <div class="form-grid">
+      <div class="field field-span"><label for="m-emp">พนักงาน (เฉพาะสถานะทำงานอยู่)</label><select id="m-emp" required></select></div>
+      <div class="field"><label for="m-role">บทบาทในโครงการ</label><input id="m-role" required maxlength="60" placeholder="เช่น Backend Developer"></div>
+      <div class="field"><label for="m-alloc">สัดส่วนเวลา (%)</label><input id="m-alloc" type="number" min="1" max="100" step="1" value="100" required></div>
+      <div class="field"><label for="m-date">วันที่เริ่มมอบหมาย</label><input id="m-date" type="date"></div>
+    </div>
+    <p class="muted small">ระบบตรวจว่าผลรวมสัดส่วนของงานที่ยังเปิดอยู่ของพนักงานไม่เกิน 100% และไม่ให้มอบหมายเข้าโครงการที่ปิดแล้ว</p>
+    <p class="form-error" id="assign-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">มอบหมาย</button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/projects.js"></script>{% endblock %}

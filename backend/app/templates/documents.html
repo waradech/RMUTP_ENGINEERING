@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="dc-title">
+  <div class="card-head">
+    <div><h2 id="dc-title">เอกสาร</h2><p class="muted">เก็บเอกสารพร้อมเวอร์ชัน · ไฟล์ .pdf .docx .xlsx .pptx .png .jpg .txt .csv ไม่เกิน 10 MB (ตรวจเนื้อไฟล์จริง) · ส่งอนุมัติผ่าน Workflow</p></div>
+    <div class="row-actions" id="dc-actions"></div>
+  </div>
+  <form class="toolbar" id="dc-filter" novalidate>
+    <div class="field field-grow"><label for="dc-q">ค้นหา</label><input id="dc-q" type="search" maxlength="100" placeholder="ชื่อหรือเลขที่เอกสาร"></div>
+    <div class="field"><label for="dc-cat">หมวด</label><select id="dc-cat"><option value="">ทุกหมวด</option></select></div>
+    <div class="field"><label for="dc-status">สถานะ</label><select id="dc-status"><option value="">ทุกสถานะ</option><option value="DRAFT">ร่าง</option><option value="PENDING">รออนุมัติ</option><option value="APPROVED">อนุมัติแล้ว</option><option value="RETURNED">ส่งกลับแก้ไข</option><option value="REJECTED">ไม่อนุมัติ</option><option value="ARCHIVED">จัดเก็บแล้ว</option></select></div>
+  </form>
+  <div id="dc-table"></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/documents.js"></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="ex-title">
+  <div class="card-head">
+    <div>
+      <h2 id="ex-title">เบิกค่าใช้จ่ายของฉัน</h2>
+      <p class="muted">บันทึกร่าง → ส่งอนุมัติ (หัวหน้างาน → ผู้จัดการการเงิน) → ฝ่ายบัญชีจ่ายเงินและลงบัญชี · จำนวนเงินปัดเป็นบาทเต็มแบบ ROUND_HALF_UP</p>
+    </div>
+    <button class="btn btn-primary" type="button" id="ex-new">เบิกค่าใช้จ่าย</button>
+  </div>
+  <div class="table-wrap"><table class="data-table" id="my-ex-table"><thead><tr>
+    <th scope="col">เลขที่</th><th scope="col">วันที่</th><th scope="col">หมวด</th><th scope="col">รายละเอียด</th><th scope="col">โครงการ</th>
+    <th scope="col" class="num">จำนวน (บาท)</th><th scope="col">สถานะ</th><th scope="col" class="col-actions">การทำงาน</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<dialog class="dialog" id="form-dialog" aria-labelledby="fd-title">
+  <form id="form-dialog-form" novalidate>
+    <header class="dialog-head"><h2 id="fd-title">แบบฟอร์ม</h2><p class="muted" id="fd-sub"></p></header>
+    <div class="form-grid" id="fd-fields"></div>
+    <p class="form-error" id="fd-error" role="alert" hidden></p>
+    <footer class="dialog-actions"><button class="btn btn-secondary" type="button" data-close>ยกเลิก</button><button class="btn btn-primary" type="submit" id="fd-submit">บันทึก</button></footer>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="/static/js/expenses.js"></script>{% endblock %}

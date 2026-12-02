@@ -1,0 +1,49 @@
+# ---- ความลับ: ห้าม commit ค่าเชื่อมต่อและรหัสผ่านจริง ----
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# ---- Python / virtual environment ----
+.venv/
+.venv_backup/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ---- ไฟล์สำรอง/ดัมพ์ฐานข้อมูล (ไฟล์ SQL ของโปรเจกต์ใน sql/ ยังถูกเก็บตามปกติ) ----
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.zip
+backup_*.sql
+*_backup.sql
+dump_*.sql
+*_dump.sql
+backups/
+
+# ---- ไฟล์แนบที่ผู้ใช้อัปโหลด ----
+storage/
+uploads/
+
+# ---- ระบบปฏิบัติการ / editor ----
+desktop.ini
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+.venv/
+.venv_backup/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backups/
+.env

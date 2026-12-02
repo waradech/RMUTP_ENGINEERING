@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="iv-title">
+  <div class="card-head">
+    <div><h2 id="iv-title">คลังสินค้า</h2><p class="muted">ยอดคงเหลือจาก v_stock_balance · ความเคลื่อนไหวแก้ไม่ได้ (append-only) ปรับด้วยรายการปรับยอดเท่านั้น · ห้ามยอดติดลบ</p></div>
+    <div class="row-actions" id="iv-actions"></div>
+  </div>
+  <div class="stat-grid" id="iv-stats"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" type="button" data-tab="stock">สินค้าคงเหลือ</button>
+    <button class="tab" role="tab" type="button" data-tab="moves">ความเคลื่อนไหว</button>
+    <button class="tab" role="tab" type="button" data-tab="counts">ตรวจนับสต็อก</button>
+  </div>
+  <div data-panel="stock" id="stock-panel"></div>
+  <div data-panel="moves" id="moves-panel" hidden></div>
+  <div data-panel="counts" id="counts-panel" hidden></div>
+</section>
+{% include "_dialogs.html" %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/inventory.js"></script>{% endblock %}

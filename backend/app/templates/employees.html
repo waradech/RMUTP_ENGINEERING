@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% import 'partials/icons.html' as ic %}
+{% block content %}
+<section class="card" aria-labelledby="emp-title">
+  <div class="card-head">
+    <div>
+      <h2 id="emp-title">รายชื่อพนักงาน</h2>
+      <p class="muted" id="emp-count">กำลังโหลด…</p>
+    </div>
+    {% if can['employee:create'] %}
+    <button class="btn btn-primary" id="open-add-employee" type="button">เพิ่มพนักงาน</button>
+    {% endif %}
+  </div>
+  <form class="toolbar" id="emp-filter" novalidate>
+    <div class="field field-grow">
+      <label for="f-q">ค้นหา <span class="en">Search</span></label>
+      <input id="f-q" type="search" placeholder="ชื่อหรือรหัสพนักงาน" maxlength="100">
+    </div>
+    <div class="field">
+      <label for="f-dept">แผนก <span class="en">Department</span></label>
+      <select id="f-dept"><option value="">ทุกแผนก</option></select>
+    </div>
+    <div class="field">
+      <label for="f-status">สถานะ <span class="en">Status</span></label>
+      <select id="f-status">
+        <option value="">ทุกสถานะ</option>
+        <option value="ACTIVE">ทำงานอยู่</option>
+        <option value="SUSPENDED">พักงาน</option>
+        <option value="TERMINATED">พ้นสภาพ</option>
+      </select>
+    </div>
+  </form>
+  <div class="table-wrap">
+    <table class="data-table" id="emp-table">
+      <thead>
+        <tr>
+          <th scope="col">รหัส</th>
+          <th scope="col">ชื่อ-นามสกุล</th>
+          <th scope="col">ตำแหน่ง</th>
+          <th scope="col">แผนก</th>
+          <th scope="col">วันเริ่มงาน</th>
+          <th scope="col">สถานะ</th>
+          <th scope="col" class="col-actions">การทำงาน</th>
+        </tr>
+      </thead>
+      <tbody><tr><td colspan="7" class="muted">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+{% if can['employee:create'] %}
+<dialog class="dialog is-workspace" id="add-employee-dialog" aria-labelledby="add-emp-title">
+  <form id="add-employee-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="add-emp-title">เพิ่มพนักงานใหม่</h2>
+      <p class="muted"><code>POST /employees</code> · ส่งชื่อตำแหน่งเป็นข้อความ ระบบแมปเป็น position_id ให้อัตโนมัติ</p>
+    </header>
+    <div class="workspace">
+    <div class="ws-main">
+    <p class="ws-label">{{ ic.icon('edit') }}ข้อมูลพนักงาน</p>
+    <div class="form-grid">
+      <div class="field"><label for="a-emp-id">รหัสพนักงาน</label><input id="a-emp-id" required pattern="E[0-9]{3,6}" maxlength="7" spellcheck="false"></div>
+      <div class="field field-span"><label for="a-name">ชื่อ-นามสกุล</label><input id="a-name" required maxlength="150"></div>
+      <div class="field"><label for="a-position">ตำแหน่ง</label><select id="a-position" required></select></div>
+      <div class="field"><label for="a-dept">แผนก</label><select id="a-dept" required></select></div>
+      <div class="field"><label for="a-hire">วันเริ่มงาน</label><input id="a-hire" type="date" required></div>
+      <div class="field">
+        <label for="a-type">ประเภทการจ้าง</label>
+        <select id="a-type">
+          <option value="FULL_TIME">พนักงานประจำ</option>
+          <option value="CONTRACT">สัญญาจ้าง</option>
+          <option value="PART_TIME">พาร์ทไทม์</option>
+          <option value="INTERN">นักศึกษาฝึกงาน</option>
+        </select>
+      </div>
+      <div class="field"><label for="a-email">อีเมล (ไม่บังคับ)</label><input id="a-email" type="email" maxlength="150"></div>
+      <div class="field"><label for="a-phone">เบอร์โทร (ไม่บังคับ)</label><input id="a-phone" maxlength="30"></div>
+    </div>
+    <p class="form-error" id="add-employee-error" role="alert" hidden></p>
+    </div>
+    <aside class="ws-side" aria-label="ตัวอย่างข้อมูลและข้อกำหนด">
+      <p class="ws-label">{{ ic.icon('eye') }}Live Preview</p>
+      <div class="preview-card" id="emp-preview" aria-live="polite">
+        <div class="pv-head">
+          <span class="pv-badge" id="ep-badge">E</span>
+          <div class="pv-title"><span class="pv-id" id="ep-id">E—</span><span class="pv-name is-placeholder" id="ep-name">ชื่อ-นามสกุล</span></div>
+        </div>
+        <div class="pv-tags" id="ep-tags"></div>
+        <ul class="pv-list" id="ep-list"></ul>
+        <ul class="checklist" id="ep-check"></ul>
+      </div>
+      <div class="tips">
+        <p class="ws-label">{{ ic.icon('info') }}Tips / ข้อกำหนดระบบ</p>
+        <ul>
+          <li>รหัสพนักงานรูปแบบ <strong>E</strong> ตามด้วยตัวเลข 3–6 หลัก และต้องไม่ซ้ำ (ระบบเสนอรหัสถัดไปให้)</li>
+          <li>ตำแหน่งส่งเป็น <strong>ชื่อตำแหน่ง</strong> แล้ว Backend แมปเป็น position_id</li>
+          <li>อีเมลต้องไม่ซ้ำกับพนักงานคนอื่น (ไม่สนตัวพิมพ์ใหญ่-เล็ก)</li>
+          <li>ฐานเงินเดือนบันทึกแยกด้วยปุ่ม <strong>ปรับเงินเดือน</strong> เป็นประวัติใหม่ ไม่เขียนทับ</li>
+        </ul>
+      </div>
+    </aside>
+    </div>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">บันทึกพนักงาน</button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+
+<dialog class="dialog" id="detail-dialog" aria-labelledby="detail-title">
+  <div class="dialog-body">
+    <header class="detail-head">
+      <div id="detail-avatar" class="detail-avatar"></div>
+      <div class="profile-text">
+        <span class="profile-id" id="detail-id"></span>
+        <h2 class="profile-name" id="detail-title">รายละเอียดพนักงาน</h2>
+        <div class="profile-tags" id="detail-tags"></div>
+      </div>
+    </header>
+    <dl class="detail-grid" id="detail-info"></dl>
+    {% if can['employee:update'] %}
+    <form class="photo-form" id="photo-form" novalidate>
+      <div class="field field-grow">
+        <label for="photo-file">เปลี่ยนรูปโปรไฟล์ <span class="en">.jpg .png .webp ไม่เกิน 2 MB</span></label>
+        <input id="photo-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      </div>
+      <button class="btn btn-primary" type="submit" id="photo-submit" disabled>อัปโหลดรูป</button>
+    </form>
+    <p class="muted small" id="photo-hint">เลือกไฟล์แล้วจะเห็นตัวอย่างก่อนบันทึก ระบบตรวจชนิดไฟล์จริงที่ Backend อีกครั้ง</p>
+    <p class="form-error" id="photo-error" role="alert" hidden></p>
+    {% endif %}
+    <footer class="dialog-actions">
+      {% if can['salary:view'] %}<a class="btn btn-ghost" id="detail-summary-link" href="/app/summary">ดูสรุปเงินเดือนและโครงการ</a>{% endif %}
+      <button class="btn btn-secondary" type="button" data-close>ปิด</button>
+    </footer>
+  </div>
+</dialog>
+
+{% if can['salary:create'] %}
+<dialog class="dialog" id="salary-dialog" aria-labelledby="salary-title">
+  <form id="salary-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="salary-title">บันทึกปรับฐานเงินเดือน</h2>
+      <p class="muted" id="salary-target"></p>
+    </header>
+    <p class="info-line" id="salary-current" hidden></p>
+    <div class="form-grid">
+      <div class="field"><label for="s-amount">ฐานเงินเดือนใหม่ (บาท)</label><input id="s-amount" type="number" min="1" step="0.01" inputmode="decimal" required></div>
+      <div class="field"><label for="s-date">วันที่มีผล</label><input id="s-date" type="date" required></div>
+      <div class="field field-span"><label for="s-reason">เหตุผล (ไม่บังคับ)</label><input id="s-reason" maxlength="200" placeholder="เช่น ปรับเงินเดือนประจำปี"></div>
+    </div>
+    <p class="muted small">ระบบเพิ่มเป็นรายการใหม่ ไม่เขียนทับประวัติเดิม · ปัดเศษเป็นบาทเต็มด้วยหลัก ROUND_HALF_UP · วันที่มีผลในอนาคตยังไม่ถูกนับเป็นเงินเดือนปัจจุบัน</p>
+    <p class="form-error" id="salary-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit">บันทึกเงินเดือน</button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/employees.js"></script>{% endblock %}

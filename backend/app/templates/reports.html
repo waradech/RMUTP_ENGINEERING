@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="rp-title">
+  <div class="card-head"><div><h2 id="rp-title">รายงาน</h2><p class="muted">เลือกรายงานที่บัญชีนี้มีสิทธิ์ กรองตามวันที่ แผนก และสถานะ แล้วดูตัวอย่างหรือส่งออก CSV (เปิดด้วย Excel ได้ · กัน Formula Injection)</p></div></div>
+  <form class="toolbar" id="rp-form" novalidate>
+    <div class="field field-grow"><label for="rp-key">รายงาน</label><select id="rp-key"></select></div>
+    <div class="field" data-filter="date"><label for="rp-from">ตั้งแต่</label><input id="rp-from" type="date"></div>
+    <div class="field" data-filter="date"><label for="rp-to">ถึง</label><input id="rp-to" type="date"></div>
+    <div class="field" data-filter="dept"><label for="rp-dept">แผนก</label><select id="rp-dept"><option value="">ทุกแผนก</option></select></div>
+    <div class="field" data-filter="status"><label for="rp-status">สถานะ</label><select id="rp-status"></select></div>
+    <button class="btn btn-primary" type="submit">แสดงรายงาน</button>
+    <a class="btn btn-secondary" id="rp-export" href="#" hidden>ส่งออก CSV</a>
+  </form>
+  <p class="muted" id="rp-count"></p>
+  <div id="rp-table"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/reports.js"></script>{% endblock %}

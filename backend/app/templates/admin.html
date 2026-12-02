@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% import 'partials/icons.html' as ic %}
+{% block content %}
+<section class="card" aria-labelledby="ad-title" id="admin-root" data-super="{{ '1' if 'SUPER_ADMIN' in user.roles else '0' }}">
+  <div class="card-head">
+    <div><h2 id="ad-title">ผู้ดูแลระบบ</h2><p class="muted">บัญชีผู้ใช้ · Role · Audit Log · ประวัติเข้าสู่ระบบ · ทุกการเปลี่ยนแปลงบันทึก Audit Log · แก้บัญชีของตนเองไม่ได้</p></div>
+    {% if can['admin_user:create'] and can['admin_role:update'] %}
+    <button class="btn btn-primary" id="open-create-user" type="button">{{ ic.icon('plus') }}<span>สร้างบัญชีผู้ใช้</span></button>
+    {% endif %}
+  </div>
+  <p class="form-error" id="ad-page-error" role="alert" hidden></p>
+  <div class="tabs" role="tablist">
+    {% if can['admin_user:view'] %}<button class="tab" role="tab" type="button" data-tab="users">บัญชีผู้ใช้</button>
+    <button class="tab" role="tab" type="button" data-tab="roles">Role และสิทธิ์</button>{% endif %}
+    {% if can['audit:view'] %}<button class="tab" role="tab" type="button" data-tab="audit">Audit Log</button>
+    <button class="tab" role="tab" type="button" data-tab="logins">ประวัติเข้าสู่ระบบ</button>{% endif %}
+  </div>
+  {% if can['admin_user:view'] %}
+  <div data-panel="users">
+    <form class="toolbar" id="ad-user-filter" novalidate>
+      <div class="field field-grow"><label for="ad-q">ค้นหา</label><input id="ad-q" type="search" maxlength="100" placeholder="username ชื่อ หรือรหัสพนักงาน"></div>
+      <div class="field"><label for="ad-role">Role</label><select id="ad-role"><option value="">ทุก Role</option></select></div>
+      <div class="field"><label for="ad-st">สถานะ</label><select id="ad-st"><option value="">ทั้งหมด</option><option value="active">ใช้งาน</option><option value="inactive">ปิดแล้ว</option><option value="locked">ถูกล็อก</option></select></div>
+    </form>
+    <div id="ad-users"></div>
+  </div>
+  <div data-panel="roles" hidden id="ad-roles"></div>
+  {% endif %}
+  {% if can['audit:view'] %}
+  <div data-panel="audit" hidden>
+    <form class="toolbar" id="ad-audit-filter" novalidate>
+      <div class="field"><label for="au-table">ตาราง</label><select id="au-table"><option value="">ทั้งหมด</option></select></div>
+      <div class="field"><label for="au-user">ผู้ใช้</label><input id="au-user" maxlength="50"></div>
+      <div class="field"><label for="au-from">ตั้งแต่</label><input id="au-from" type="date"></div>
+      <div class="field"><label for="au-to">ถึง</label><input id="au-to" type="date"></div>
+    </form>
+    <div id="ad-audit"></div>
+  </div>
+  <div data-panel="logins" hidden>
+    <form class="toolbar" id="ad-login-filter" novalidate>
+      <div class="field"><label for="lg-user">username</label><input id="lg-user" maxlength="50"></div>
+      <div class="field"><label for="lg-ok">ผล</label><select id="lg-ok"><option value="">ทั้งหมด</option><option value="true">สำเร็จ</option><option value="false">ล้มเหลว</option></select></div>
+    </form>
+    <p class="info-line" id="lg-note" hidden></p>
+    <div id="ad-logins"></div>
+  </div>
+  {% endif %}
+</section>
+{% include "_dialogs.html" %}
+
+{% if can['admin_user:create'] and can['admin_role:update'] %}
+<dialog class="dialog is-wide" id="create-user-dialog" aria-labelledby="cu-title">
+  <form id="create-user-form" novalidate autocomplete="off">
+    <header class="dialog-head">
+      <h2 id="cu-title">สร้างบัญชีผู้ใช้</h2>
+      <p class="muted"><code>POST /admin/users</code> · ผูกกับพนักงานหรือลูกค้าอย่างใดอย่างหนึ่ง · รหัสผ่านถูกเก็บเป็น hash เท่านั้น ไม่บันทึกลง Audit Log</p>
+    </header>
+    <fieldset class="seg" id="cu-kind">
+      <legend class="visually-hidden">ประเภทบัญชี</legend>
+      <label class="seg-opt"><input type="radio" name="cu-kind" value="employee" checked>{{ ic.icon('idcard') }}<span>บัญชีพนักงาน</span></label>
+      <label class="seg-opt"><input type="radio" name="cu-kind" value="customer">{{ ic.icon('building') }}<span>บัญชีลูกค้า</span></label>
+    </fieldset>
+    <div class="form-grid">
+      <div class="field" id="cu-emp-field">
+        <label for="cu-emp">พนักงาน (ยังไม่มีบัญชี)</label>
+        <select id="cu-emp"><option value="">กำลังโหลด…</option></select>
+      </div>
+      <div class="field" id="cu-cust-field" hidden>
+        <label for="cu-cust">ลูกค้า</label>
+        <select id="cu-cust"><option value="">กำลังโหลด…</option></select>
+      </div>
+      <div class="field">
+        <label for="cu-username">ชื่อผู้ใช้ <span class="en">a-z 0-9 . _ - ยาว 3-50</span></label>
+        <input id="cu-username" name="cu-username" maxlength="50" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="เช่น e056 หรือ firstname.l">
+      </div>
+      <div class="field field-span">
+        <label for="cu-password">รหัสผ่านเริ่มต้น</label>
+        <div class="pw-row">
+          <div class="input-icon has-toggle">
+            {{ ic.icon('lock', 'input-ico') }}
+            <input id="cu-password" type="password" maxlength="128" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข">
+            <button type="button" class="pw-toggle" data-toggle-for="cu-password" aria-controls="cu-password" aria-pressed="false" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">{{ ic.icon('eye') }}</button>
+          </div>
+          <button class="btn btn-secondary" type="button" data-generate-for="cu-password">{{ ic.icon('refresh') }}<span>สุ่มรหัสผ่าน</span></button>
+        </div>
+        <ul class="checklist pw-rules" id="cu-pw-rules"></ul>
+      </div>
+      <fieldset class="field field-span role-pick">
+        <legend>Role เริ่มต้น</legend>
+        <div class="role-grid" id="cu-roles"></div>
+        <p class="muted small" id="cu-roles-note"></p>
+      </fieldset>
+    </div>
+    <p class="form-error" id="cu-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit" id="cu-submit">{{ ic.icon('save') }}<span>สร้างบัญชี</span></button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+
+{% if can['admin_user:update'] %}
+<dialog class="dialog" id="reset-password-dialog" aria-labelledby="rp-title">
+  <form id="reset-password-form" novalidate autocomplete="off">
+    <header class="dialog-head">
+      <h2 id="rp-title">รีเซ็ตรหัสผ่าน</h2>
+      <p class="muted" id="rp-target"></p>
+    </header>
+    <p class="info-line">ระบบจะปลดล็อกบัญชี และเพิกถอน session ที่เปิดอยู่ทั้งหมดของบัญชีนี้ทันที แจ้งรหัสผ่านใหม่กับเจ้าของบัญชีผ่านช่องทางที่ปลอดภัย</p>
+    <div class="field">
+      <label for="rp-password">รหัสผ่านใหม่</label>
+      <div class="pw-row">
+        <div class="input-icon has-toggle">
+          {{ ic.icon('lock', 'input-ico') }}
+          <input id="rp-password" type="password" maxlength="128" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข">
+          <button type="button" class="pw-toggle" data-toggle-for="rp-password" aria-controls="rp-password" aria-pressed="false" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">{{ ic.icon('eye') }}</button>
+        </div>
+        <button class="btn btn-secondary" type="button" data-generate-for="rp-password">{{ ic.icon('refresh') }}<span>สุ่มรหัสผ่าน</span></button>
+      </div>
+      <ul class="checklist pw-rules" id="rp-pw-rules"></ul>
+    </div>
+    <p class="form-error" id="rp-error" role="alert" hidden></p>
+    <footer class="dialog-actions">
+      <button class="btn btn-secondary" type="button" data-close>ยกเลิก</button>
+      <button class="btn btn-primary" type="submit" id="rp-submit">{{ ic.icon('lock') }}<span>ตั้งรหัสผ่านใหม่</span></button>
+    </footer>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/admin.js?v=20261202b"></script>{% endblock %}
